@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ringed — screen-time and activity logging for Windows and Android</title>
+<meta name="description" content="Ringed logs phone, tablet, laptop and TV time in one quiet, local-first app. Live timers, 20-30 breaks, reports, PDF/CSV export and optional parent-child pairing.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ringed — every screen. One honest log.">
+<meta property="og:description" content="Screen-time and activity logging for every device you own. Windows and Android. Free, local-first, no account.">
+<meta property="og:image" content="assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ringed — every screen. One honest log.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ringed — every screen. One honest log.">
+<meta name="twitter:description" content="Screen-time and activity logging for every device you own. Windows and Android.">
+<meta name="twitter:image" content="assets/og.png">
+<meta name="twitter:image:alt" content="Ringed — every screen. One honest log.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/Roboto-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/fonts/Roboto-Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script>
+  (() => {
+    const saved = localStorage.getItem('ringed-theme');
+    const theme = saved === 'light' || saved === 'dark' ? saved : 'light';
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.classList.add('js');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff');
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-mark" viewBox="0 0 100 100">
+    <path d="M75.9 83.38A42.25 42.25 0 1 1 88.23 67.99" fill="none" stroke="currentColor" stroke-width="15.5" stroke-linecap="round"/>
+    <path d="M32.53 61.87A21.125 21.125 0 1 1 53.96 70.75" fill="none" stroke="currentColor" stroke-width="15.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-download" viewBox="0 0 24 24">
+    <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 18.5v1A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24">
+    <path d="M5 12h14m0 0-5.5-5.5M19 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24">
+    <rect x="2.5" y="4" width="19" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M8.5 21h7M12 17v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24">
+    <rect x="6.5" y="2" width="11" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M10.5 5h3M11 18.5h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-tablet" viewBox="0 0 24 24">
+    <rect x="3.5" y="2.5" width="17" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M10.5 18.5h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24">
+    <rect x="4" y="4" width="16" height="11" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M2 18.5h20M9.5 18.5l.6-2h3.8l.6 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24">
+    <rect x="2.5" y="4" width="19" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M8 21h8M12 17v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24">
+    <circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M12 9v4.5l2.8 1.7M9.5 2.5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24">
+    <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  </symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24">
+    <path d="M4 20V4M4 20h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M8 16v-4M12 16V7M16 16v-7M20 16V5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-users" viewBox="0 0 24 24">
+    <circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M3.5 20c.4-3.4 2.4-5.4 5.5-5.4s5.1 2 5.5 5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M15.5 5.2a3 3 0 0 1 0 5.8M17 14.8c2.2.5 3.4 2.3 3.7 5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-export" viewBox="0 0 24 24">
+    <path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8l-5-5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M14 3v5h5M9 13h6M9 17h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24">
+    <path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5 8.6 8.6 0 1 0 20.5 14.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24">
+    <rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  </symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24">
+    <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24">
+    <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24">
+    <path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<header class="site-header" id="top">
+  <div class="container nav-wrap">
+    <a class="brand" href="#top" aria-label="Ringed home">
+      <svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg>
+      <span class="brand-name">Ringed</span>
+    </a>
+
+    <nav class="nav" id="site-nav" aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#reports">Reports</a>
+      <a href="#screens">Screens</a>
+      <a href="#pairing">Pairing</a>
+      <a href="#download">Download</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="icon-btn theme-toggle" type="button" aria-label="Switch to light theme" title="Switch theme">
+        <svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm nav-download" href="#download">
+        Download
+        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+      </a>
+      <button class="icon-btn menu-toggle" type="button" aria-label="Open menu" aria-controls="site-nav" aria-expanded="false">
+        <svg class="icon menu-open" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon menu-close" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="container hero-copy">
+      <p class="hero-badge"><span class="status-dot" aria-hidden="true"></span>Ringed 1.0 · Windows and Android</p>
+      <h1>Every screen.<br>One honest&nbsp;log.</h1>
+      <p class="lede">Ringed keeps one quiet record of phone, tablet, laptop and TV time — then turns it into reports, history and exports you can actually use.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="downloads/Ringed-Setup.exe" download>
+          <svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg>
+          Download for Windows
+        </a>
+        <a class="btn btn-ghost" href="downloads/Ringed.apk" download>
+          <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+          Android APK
+        </a>
+      </div>
+      <p class="hero-note">Free · no account · your data stays on your device</p>
+    </div>
+
+    <div class="container hero-visual reveal">
+      <div class="app-frame">
+        <div class="app-chrome" aria-hidden="true">
+          <span class="chrome-dots"><i></i><i></i><i></i></span>
+          <span class="chrome-title">Ringed</span>
+          <span class="chrome-meta">WINDOWS</span>
+        </div>
+        <img class="app-shot" src="assets/shots/home.png" width="1364" height="823" alt="Ringed home screen with the Phone device selected and a monochrome phone illustration." fetchpriority="high">
+        <div class="session-pill" aria-hidden="true">
+          <span class="pill-live"><span></span></span>
+          <span class="pill-copy">
+            <span class="pill-eyebrow">Active session</span>
+            <span class="pill-name">Coding / Editing</span>
+          </span>
+          <span class="pill-time mono" data-timer>00:24:18</span>
+          <span class="pill-pause">Ⅱ</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="stat-strip" role="list">
+        <div class="stat" role="listitem"><span class="stat-k">4</span><span class="stat-v">devices tracked</span></div>
+        <div class="stat" role="listitem"><span class="stat-k">20—30</span><span class="stat-v">eye-break rhythm</span></div>
+        <div class="stat" role="listitem"><span class="stat-k">PDF</span><span class="stat-v">+ CSV exports</span></div>
+        <div class="stat" role="listitem"><span class="stat-k">0</span><span class="stat-v">accounts required</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">What is inside</p>
+        <h2>Built for the whole day,<br>not just one app.</h2>
+        <p class="section-lede">A live timer, a device selector, real reports and a break rhythm — all in the same monochrome place. No dashboards to configure, no cloud account to create.</p>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature reveal">
+          <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></div>
+          <h3>Four screens, one selector</h3>
+          <p>Phone, tab, laptop and TV each show today's time, an optional daily limit and an <span class="badge badge-outline">OVER LIMIT</span> badge when you cross it.</p>
+          <p class="feature-foot mono">01 / DEVICE SELECTOR</p>
+        </article>
+
+        <article class="feature reveal">
+          <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-timer"/></svg></div>
+          <h3>A timer that survives everything</h3>
+          <p>Start a live session and keep moving. It survives navigation and restarts, with pause/resume, manual start-end times, quick-add chips and <strong>Repeat last session</strong>.</p>
+          <p class="feature-foot mono">02 / ACTIVITY LOGGING</p>
+        </article>
+
+        <article class="feature reveal">
+          <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></div>
+          <h3>20—30 breaks</h3>
+          <p>Every 20 minutes of a running session raises a 30-second eye break. Skip it, snooze for 5, or let it count. Completed and skipped breaks show up in reports.</p>
+          <p class="feature-foot mono">03 / REST REMINDER</p>
+        </article>
+
+        <article class="feature reveal">
+          <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg></div>
+          <h3>Reports that answer the question</h3>
+          <p>Today and this-week totals, productive versus leisure, a Monday–Sunday chart, week-over-week deltas and breakdowns by device and by purpose.</p>
+          <p class="feature-foot mono">04 / REPORTS</p>
+        </article>
+
+        <article class="feature reveal">
+          <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></div>
+          <h3>Parent–child pairing, optional</h3>
+          <p>A 6-digit code over your local Wi-Fi links a read-only parent view. No cloud account, no always-on server. Unlink from either side at any time.</p>
+          <p class="feature-foot mono">05 / LINKED DEVICES</p>
+        </article>
+
+        <article class="feature reveal">
+          <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-export"/></svg></div>
+          <h3>Take the record with you</h3>
+          <p>Export a real multi-page PDF, a CSV for spreadsheets, or a JSON backup. A 4-digit PIN can protect settings and history clears.</p>
+          <p class="feature-foot mono">06 / EXPORT + BACKUP</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tight" id="reports">
+    <div class="container split">
+      <div class="split-copy reveal">
+        <p class="eyebrow">Reports</p>
+        <h2>See the pattern, not a spreadsheet.</h2>
+        <p>Ringed turns sessions into a readable week: productive versus leisure, the long days, the devices doing the damage, and the purposes behind them.</p>
+        <ul class="check-list">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Productive vs leisure ring and split bar</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Monday–Sunday chart with week-over-week deltas</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Device and purpose breakdowns, with limits</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Break counts and session history in the PDF</li>
+        </ul>
+        <a class="text-link" href="#screens">See the actual screens <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+
+      <div class="report-wrap reveal">
+        <div class="report-mock" role="img" aria-label="Preview of the Ringed reports screen using sample data: 2 hours 40 minutes today, 14 hours 5 minutes this week, 6 breaks, 72 percent productive.">
+          <div class="rm-bar">
+            <span class="rm-title">Reports</span>
+            <span class="rm-date mono">DEC 7 — 13</span>
+          </div>
+          <div class="rm-metrics">
+            <div><span>Today</span><strong>2h 40m</strong></div>
+            <div><span>This week</span><strong>14h 05m</strong></div>
+            <div><span>20—30 breaks</span><strong>6</strong></div>
+          </div>
+          <div class="rm-grid">
+            <div class="rm-ring">
+              <div class="ring">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="var(--track)" stroke-width="10"/>
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="var(--text)" stroke-width="10" stroke-linecap="round" stroke-dasharray="235 327" transform="rotate(-90 60 60)"/>
+                </svg>
+                <span><strong>72%</strong><small>productive</small></span>
+              </div>
+              <div class="rm-legend">
+                <span><i class="key key-solid"></i>Productive <b>1h 56m</b></span>
+                <span><i class="key key-soft"></i>Leisure <b>44m</b></span>
+              </div>
+            </div>
+            <div class="rm-week">
+              <div class="rm-label">Time by day</div>
+              <div class="week-bars">
+                <span style="--h:38%"><i></i><small>M</small></span>
+                <span class="is-active" style="--h:78%"><i></i><small>T</small></span>
+                <span style="--h:54%"><i></i><small>W</small></span>
+                <span style="--h:86%"><i></i><small>T</small></span>
+                <span style="--h:47%"><i></i><small>F</small></span>
+                <span style="--h:62%"><i></i><small>S</small></span>
+                <span style="--h:29%"><i></i><small>S</small></span>
+              </div>
+            </div>
+          </div>
+          <div class="rm-devices">
+            <div class="rm-label">By device · today</div>
+            <div class="device-row"><span>Phone</span><i style="--w:58%"></i><b class="mono">1h 32m</b></div>
+            <div class="device-row"><span>Laptop</span><i style="--w:34%"></i><b class="mono">54m</b></div>
+            <div class="device-row"><span>Tab</span><i style="--w:14%"></i><b class="mono">14m</b></div>
+            <div class="device-row"><span>TV</span><i style="--w:6%"></i><b class="mono">0m</b></div>
+          </div>
+        </div>
+        <p class="mock-note">Illustrative preview · sample data</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tight">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">The loop</p>
+        <h2>Three steps. Then it is out of the way.</h2>
+      </div>
+      <ol class="steps">
+        <li class="reveal">
+          <span class="step-num mono">01</span>
+          <h3>Pick a screen</h3>
+          <p>Swipe or click between Phone, Tab, Laptop and TV. Today's total and any limit are already there.</p>
+        </li>
+        <li class="reveal">
+          <span class="step-num mono">02</span>
+          <h3>Log the session</h3>
+          <p>Run the live timer or enter start and end times. Add a purpose, a category and tags if you want them.</p>
+        </li>
+        <li class="reveal">
+          <span class="step-num mono">03</span>
+          <h3>Read the week</h3>
+          <p>Open Reports or History, then export a PDF or CSV when you need to share the record.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="screens">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">Inside the app</p>
+        <h2>Dark by default.<br>Light when you want it.</h2>
+        <p class="section-lede">The same monochrome tokens in both themes — black and white, tight type, a single accent. These are real screenshots from the Windows build.</p>
+      </div>
+
+      <div class="screens-grid">
+        <figure class="screen-card reveal">
+          <div class="screen-frame">
+            <img src="assets/shots/log.png" width="1390" height="806" alt="Ringed log activity screen showing a live timer, focus presets, category chips and session details.">
+          </div>
+          <figcaption>
+            <span class="mono">LOG ACTIVITY</span>
+            <span>Live or manual, with presets, purposes and tags.</span>
+          </figcaption>
+        </figure>
+        <figure class="screen-card reveal">
+          <div class="screen-frame">
+            <img src="assets/shots/settings.png" width="1364" height="823" alt="Ringed settings screen with theme switch, 20-30 break toggles and per-device daily limits.">
+          </div>
+          <figcaption>
+            <span class="mono">SETTINGS</span>
+            <span>Theme, breaks, limits, PIN and backups in one list.</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tight" id="pairing">
+    <div class="container split split-reverse">
+      <div class="split-copy reveal">
+        <p class="eyebrow">Parent–child pairing</p>
+        <h2>A second pair of eyes,<br>only if you ask.</h2>
+        <p>Generate a single-use 6-digit code on the child device. The parent enters it on the same network and gets a read-only view: live status, totals, breaks, device limits and the newest sessions.</p>
+        <ul class="check-list">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Local Wi-Fi discovery — no cloud account</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Single-use codes with a 10-minute countdown</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Read-only dashboard, refreshed every 15 seconds</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Unlink from either side, any time</li>
+        </ul>
+        <p class="fine-print">Pairing is optional. The normal logging flow never asks for it twice.</p>
+      </div>
+
+      <div class="pair-wrap reveal">
+        <div class="pair-card" role="img" aria-label="Preview of a Ringed pairing card showing the code 849-204 with 9 minutes 41 seconds remaining.">
+          <div class="pair-top">
+            <span class="mono">LINKED DEVICES</span>
+            <span class="badge">LOCAL WI-FI</span>
+          </div>
+          <p class="pair-label">Pairing code</p>
+          <p class="pair-code mono">849<span>–</span>204</p>
+          <p class="pair-expires">Expires in <span class="mono">09:41</span></p>
+          <div class="pair-rule"></div>
+          <div class="pair-linked">
+            <span class="pair-device"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>
+            <span><strong>Parent view</strong><small>Read-only · connected</small></span>
+            <span class="pair-state"><span class="status-dot"></span>LIVE</span>
+          </div>
+          <div class="pair-linked pair-linked-muted">
+            <span class="pair-device"><svg class="icon" aria-hidden="true"><use href="#i-laptop"/></svg></span>
+            <span><strong>This device</strong><small>Personal / child</small></span>
+            <span class="pair-state mono">LINKED</span>
+          </div>
+        </div>
+        <p class="mock-note">Illustrative preview · pairing screen</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="download">
+    <div class="container">
+      <div class="download-head reveal">
+        <div>
+          <p class="eyebrow">Download</p>
+          <h2>Take it with you.</h2>
+          <p class="section-lede">Version 1.0.0+1 · Windows 10/11 x64 and Android 7+. Pick the install that suits the machine.</p>
+        </div>
+        <div class="version-chip">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="mono">v1.0.0</span>
+          <span>stable</span>
+        </div>
+      </div>
+
+      <div class="download-grid">
+        <a class="download-card download-card-primary reveal" href="downloads/Ringed-Setup.exe" download>
+          <div class="download-icon"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></div>
+          <div class="download-copy">
+            <span class="download-kicker">Windows · recommended</span>
+            <h3>Ringed Setup</h3>
+            <p>Per-user installer. Start menu shortcut, optional desktop shortcut and a working uninstaller. No admin prompt.</p>
+            <span class="download-meta mono">Windows 10/11 x64 · 10.7 MB · .exe</span>
+          </div>
+          <span class="download-arrow"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></span>
+        </a>
+
+        <a class="download-card reveal" href="downloads/Ringed-Windows-x64.zip" download>
+          <div class="download-icon"><svg class="icon" aria-hidden="true"><use href="#i-laptop"/></svg></div>
+          <div class="download-copy">
+            <span class="download-kicker">Windows · portable</span>
+            <h3>Portable build</h3>
+            <p>Unzip anywhere and run <span class="mono">ringed.exe</span> in place. Keep it on a USB stick if you like.</p>
+            <span class="download-meta mono">Windows 10/11 x64 · 12.6 MB · .zip</span>
+          </div>
+          <span class="download-arrow"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></span>
+        </a>
+
+        <a class="download-card reveal" href="downloads/Ringed.apk" download>
+          <div class="download-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></div>
+          <div class="download-copy">
+            <span class="download-kicker">Android · sideload</span>
+            <h3>Ringed APK</h3>
+            <p>The Android release build. Allow installs from your browser or file manager if Android asks.</p>
+            <span class="download-meta mono">Android 7+ · 55.3 MB · .apk</span>
+          </div>
+          <span class="download-arrow"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></span>
+        </a>
+      </div>
+
+      <div class="download-foot reveal">
+        <p class="fine-print"><strong>First run:</strong> Windows SmartScreen may show “Unknown publisher” and Android may warn about an unknown source because these builds are not store-signed. Choose <em>More info → Run anyway</em> or allow the install, then verify the SHA-256 below.</p>
+        <details class="checksums">
+          <summary>SHA-256 checksums</summary>
+          <div class="checksum-row">
+            <span>Ringed-Setup.exe</span>
+            <code>5e53e1f64a89a649dccd4b78982ad3268b5dd7719338e2f3eccec18fc751f1e5</code>
+            <button class="copy-btn" type="button" data-copy="5e53e1f64a89a649dccd4b78982ad3268b5dd7719338e2f3eccec18fc751f1e5" aria-label="Copy checksum for Ringed Setup">
+              <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            </button>
+          </div>
+          <div class="checksum-row">
+            <span>Ringed-Windows-x64.zip</span>
+            <code>b52d9ba091d3c9d02c665b34bff135a67eade7b29f96e6a5190d742e87064b10</code>
+            <button class="copy-btn" type="button" data-copy="b52d9ba091d3c9d02c665b34bff135a67eade7b29f96e6a5190d742e87064b10" aria-label="Copy checksum for the portable Windows build">
+              <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            </button>
+          </div>
+          <div class="checksum-row">
+            <span>Ringed.apk</span>
+            <code>048981da8a119d0a3adecebf39a77579f456f173cba9c2fe99e5cc6999c4cd43</code>
+            <button class="copy-btn" type="button" data-copy="048981da8a119d0a3adecebf39a77579f456f173cba9c2fe99e5cc6999c4cd43" aria-label="Copy checksum for Ringed APK">
+              <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            </button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tight" id="privacy">
+    <div class="container privacy-band reveal">
+      <div class="privacy-mark" aria-hidden="true"><svg class="icon"><use href="#i-mark"/></svg></div>
+      <div>
+        <p class="eyebrow">Local-first by design</p>
+        <h2>Your log is not our business.</h2>
+        <p>No account, no ads, no cloud required. Sessions, settings, breaks, PIN hash and pairing tokens are stored locally with Hive. Windows keeps them in <span class="mono">%APPDATA%\Ringed</span>; Android keeps them in the app sandbox. JSON backups are one tap away.</p>
+      </div>
+      <a class="btn btn-ghost" href="#download">See the downloads <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="container faq-wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Questions</p>
+        <h2>The short answers.</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item reveal">
+          <summary>Is Ringed free?<span class="faq-plus" aria-hidden="true"></span></summary>
+          <div class="faq-body"><p>Yes. The Windows installer, portable build and Android APK are free to download and use. There is no subscription, account or in-app purchase.</p></div>
+        </details>
+        <details class="faq-item reveal">
+          <summary>Does Ringed collect or send my data?<span class="faq-plus" aria-hidden="true"></span></summary>
+          <div class="faq-body"><p>No. Ringed has no analytics and no cloud account. Everything is stored locally. Optional parent–child pairing talks directly over your local Wi-Fi; a cloud relay is only used if the app is built with a relay URL, which the standard downloads are not.</p></div>
+        </details>
+        <details class="faq-item reveal">
+          <summary>Where is my data stored?<span class="faq-plus" aria-hidden="true"></span></summary>
+          <div class="faq-body"><p>On Windows, sessions and settings live in <span class="mono">%APPDATA%\Ringed</span>. On Android they live in the app sandbox. PDF, CSV and JSON exports are written to your Downloads folder on Windows, and to the app's external files directory on Android.</p></div>
+        </details>
+        <details class="faq-item reveal">
+          <summary>How does the parent view work?<span class="faq-plus" aria-hidden="true"></span></summary>
+          <div class="faq-body"><p>The child generates a single-use 6-digit code. The parent enters it while both devices are on the same network. The parent gets a read-only dashboard with live status, totals, breaks, limits and the latest sessions; either side can unlink at any time.</p></div>
+        </details>
+        <details class="faq-item reveal">
+          <summary>Why does Windows or Android warn me?<span class="faq-plus" aria-hidden="true"></span></summary>
+          <div class="faq-body"><p>The builds are not signed by a commercial certificate authority and are not distributed through an app store, so SmartScreen and Play Protect show a warning. Use the SHA-256 checksums above to verify the file, then choose “More info → Run anyway” on Windows or allow the install on Android.</p></div>
+        </details>
+        <details class="faq-item reveal">
+          <summary>Is there a macOS, Linux or iPhone version?<span class="faq-plus" aria-hidden="true"></span></summary>
+          <div class="faq-body"><p>Not currently. Ringed ships as a Windows desktop app and an Android app from the same Flutter codebase. macOS, Linux and iOS are not supported in this release.</p></div>
+        </details>
+        <details class="faq-item reveal">
+          <summary>How do I back up or move my log?<span class="faq-plus" aria-hidden="true"></span></summary>
+          <div class="faq-body"><p>Use Settings → backup export to write a <span class="mono">ringed-backup-&lt;date&gt;-&lt;time&gt;.json</span> file, then import it on the other device. Keep the backup somewhere safe: the optional PIN has no recovery path.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final-cta">
+    <div class="container final-cta-inner reveal">
+      <svg class="final-mark" aria-hidden="true"><use href="#i-mark"/></svg>
+      <h2>Start with one honest day.</h2>
+      <p>Download Ringed, pick a device, and log the next session. The week will take care of itself.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="downloads/Ringed-Setup.exe" download>
+          <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+          Download for Windows
+        </a>
+        <a class="btn btn-ghost" href="downloads/Ringed.apk" download>
+          <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+          Download APK
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="#top" aria-label="Ringed home">
+        <svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg>
+        <span class="brand-name">Ringed</span>
+      </a>
+      <p>Screen-time and activity logging for every device you own. Windows and Android, from one Flutter codebase.</p>
+      <p class="mono footer-version">VERSION 1.0.0+1 · MONOCHROME</p>
+    </div>
+    <nav class="footer-col" aria-label="Product">
+      <h3>Product</h3>
+      <a href="#features">Features</a>
+      <a href="#reports">Reports</a>
+      <a href="#screens">Screens</a>
+      <a href="#download">Download</a>
+    </nav>
+    <nav class="footer-col" aria-label="Support">
+      <h3>Support</h3>
+      <a href="#faq">FAQ</a>
+      <a href="#download">Checksums</a>
+      <a href="#privacy">Privacy</a>
+    </nav>
+    <div class="footer-col footer-cta">
+      <h3>Get it</h3>
+      <a class="footer-download" href="downloads/Ringed-Setup.exe" download>Windows installer <span class="mono">10.7 MB</span></a>
+      <a class="footer-download" href="downloads/Ringed.apk" download>Android APK <span class="mono">55.3 MB</span></a>
+      <p class="footer-fine">No account. No cloud. No nonsense.</p>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <p>© <span data-year>2026</span> Ringed. Built with Flutter.</p>
+    <p class="footer-made"><span class="status-dot" aria-hidden="true"></span> Local-first · Windows 10/11 · Android 7+</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="script.js"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Ringed",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Windows 10, Windows 11, Android",
+  "softwareVersion": "1.0.0",
+  "description": "Screen-time and activity logging for phone, tablet, laptop and TV, with live timers, 20-30 breaks, reports, PDF/CSV export and optional parent-child pairing.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "downloadUrl": [
+    "downloads/Ringed-Setup.exe",
+    "downloads/Ringed.apk"
+  ]
+}
+</script>
+</body>
+</html>
